@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veyro Loyalty Cards</title>
+<meta name="description" content="Veyro sets up and runs digital loyalty cards for barbershops, restaurants and local businesses. Your customers keep the card in their phone wallet and come back more often.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a sharp, high-tech product launch page for a local-business service
+   IDEA the Veyro mark itself: black field, an indigo-to-violet blade and a cyan blade; the loyalty card glows like a device screen
+   PICTURE a floating phone with a live stamp card that fills itself, lit by the logo's gradient; later the card rebuilds as the form is filled
+   COLOUR black #05050c ground, indigo #2a14ff, violet #b42cff, cyan #00e5ff from the logo; white text
+   TYPE Lexend 700-800 (matches the rounded geometric wordmark) + Inter
+   LAYOUT laptop: title and offer left, phone right over a glowing grid; builder form beside a sticky card. phone: title, picture, buttons */
+:root{color-scheme:dark;--bg:#05050c;--ink:#f3f3ff;--soft:#a3a6c8;--indigo:#2a14ff;--violet:#b42cff;--cyan:#00e5ff;--line:rgba(140,140,255,.16);--panel:rgba(20,18,48,.62);--grad:linear-gradient(120deg,#2a14ff,#7a1dff 55%,#b42cff);--grad2:linear-gradient(120deg,#2f5bff,#00e5ff)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,Inter,sans-serif;letter-spacing:-.025em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,66px);font-weight:800}
+h2{font-size:clamp(30px,3.8vw,46px);font-weight:700}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.band{position:relative;padding-block:clamp(56px,8vw,112px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+.sky{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 80% 70% at 50% 20%,#000 30%,transparent 75%);opacity:.55}
+.orb{position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.orb.a{width:620px;height:620px;background:radial-gradient(circle,rgba(42,20,255,.55),transparent 65%);top:-160px;right:-120px;animation:drift 14s ease-in-out infinite alternate}
+.orb.b{width:520px;height:520px;background:radial-gradient(circle,rgba(180,44,255,.38),transparent 65%);bottom:-200px;left:-140px;animation:drift 18s ease-in-out infinite alternate-reverse}
+.orb.c{width:360px;height:360px;background:radial-gradient(circle,rgba(0,229,255,.22),transparent 65%);top:30%;right:22%;animation:drift 11s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-60px,50px) scale(1.12)}}
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--indigo),var(--violet),var(--cyan));transform-origin:0 50%;transform:scaleX(0);z-index:20}
+nav{position:sticky;top:0;z-index:10;background:rgba(5,5,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 25px Lexend,sans-serif;letter-spacing:-.02em}
+.logo svg{width:40px;height:auto}
+nav .links{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap;align-items:center}
+nav .links a:not(.btn){text-decoration:none;font-weight:500;color:var(--soft);transition:color .2s}
+nav .links a:not(.btn):hover{color:#fff}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap;color:#fff;transition:transform .2s,box-shadow .2s}
+.btn.pri{background:var(--grad);box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 8px 30px rgba(122,29,255,.45)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 12px 40px rgba(122,29,255,.7)}
+.btn.ghost{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
+.btn .ar{transition:transform .2s}.btn:hover .ar{transform:translateX(4px)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.sw:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+nav .btn{min-height:44px;padding:0 20px}
+.hero{overflow:hidden;padding-top:clamp(48px,7vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:center;z-index:1}
+.copy{display:grid;gap:24px}
+.pill{justify-self:start;display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(42,20,255,.16);box-shadow:inset 0 0 0 1px rgba(120,110,255,.35);font-size:14px;font-weight:500;color:#d8d9ff}
+.pill b{background:var(--grad2);color:#00131a;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.lead{font-size:19px;max-width:33em;color:var(--soft)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;font-weight:500;font-size:15px;color:#d8d9ff}
+.facts span{display:flex;align-items:center;gap:8px}
+.facts span::before{content:"";width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.stage{display:flex;justify-content:center;position:relative;padding-block:10px;perspective:1200px}
+.halo{position:absolute;inset:8% 4%;border-radius:50%;background:conic-gradient(from 0deg,var(--indigo),var(--violet),var(--cyan),var(--indigo));opacity:.35;-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 61%,transparent 63%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 61%,transparent 63%);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.phone{width:min(320px,80vw);aspect-ratio:9/18.5;background:#0a0a14;border-radius:46px;padding:11px;position:relative;box-shadow:0 0 0 1.5px rgba(160,150,255,.35),0 0 0 6px #111122,0 40px 90px rgba(42,20,255,.45),0 0 120px rgba(180,44,255,.25);animation:float 6s ease-in-out infinite;transform-style:preserve-3d;transition:rotate .1s}
+@keyframes float{50%{translate:0 -14px}}
+.screen{height:100%;border-radius:36px;background:linear-gradient(170deg,#14142a,#0b0b18);overflow:hidden;padding:46px 14px 14px;position:relative;color:#fff}
+.screen::before{content:"";position:absolute;top:10px;left:50%;translate:-50% 0;width:96px;height:26px;border-radius:14px;background:#000}
+.wtitle{font:700 25px Lexend,sans-serif;margin:2px 4px 12px}
+.peek{height:22px;border-radius:12px 12px 0 0;margin:0 8px -10px;background:linear-gradient(90deg,#1c1c34,#262650)}
+.card{border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);transform:translateX(-120%);animation:sheen 5s ease-in-out infinite 1.5s;pointer-events:none}
+@keyframes sheen{40%,100%{transform:translateX(120%)}}
+.card .top{display:flex;align-items:center;gap:10px}
+.card .lg{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font:800 16px Lexend,sans-serif;overflow:hidden;flex:none}
+.card .lg img{width:100%;height:100%;object-fit:cover}
+.card .nm{font:700 17px Lexend,sans-serif;line-height:1.1;overflow-wrap:anywhere}
+.card .ty{font-size:12px;opacity:.8}
+.card .ct{margin-left:auto;text-align:right;font-size:11px;opacity:.85;line-height:1.2}
+.card .ct b{display:block;font:800 22px Lexend,sans-serif}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+.st{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(255,255,255,.5);display:grid;place-items:center}
+.st.on{background:#fff;border:0;box-shadow:0 0 14px rgba(255,255,255,.55);animation:pop .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.st.on svg{width:56%;height:56%}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+.reward{font-size:13px;line-height:1.35;opacity:.95}
+.reward b{display:block;font-size:15px}
+.qr{margin:14px auto 0;width:92px;height:92px;background:#fff;border-radius:10px;padding:7px}
+.qr svg{width:100%;height:100%;display:block}
+.toast{margin-top:12px;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:16px;padding:10px 12px;font-size:12.5px;line-height:1.35;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);animation:toast 7s ease-in-out infinite 2s backwards}
+.toast b{display:block;font-size:13px}
+@keyframes toast{0%{opacity:0;transform:translateY(16px)}8%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.ticker{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:rgba(10,8,30,.6)}
+.track{display:flex;gap:48px;width:max-content;animation:tick 32s linear infinite}
+.track span{font:600 18px Lexend,sans-serif;color:#cfd0f5;white-space:nowrap;display:flex;align-items:center;gap:48px}
+.track span::after{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--grad)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.kicker{color:var(--soft);font-size:18px;max-width:40em;margin-top:16px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:44px;position:relative}
+.how::before{content:"";position:absolute;top:31px;left:4%;right:4%;height:2px;background:linear-gradient(90deg,var(--indigo),var(--violet),var(--cyan));transform-origin:0;transform:scaleX(var(--p,0));transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.how.in::before{--p:1}
+.step{display:grid;gap:10px;align-content:start;padding:0 4px}
+.step .n{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font:800 24px Lexend,sans-serif;background:#0b0a1e;box-shadow:inset 0 0 0 1px rgba(140,130,255,.4),0 0 26px rgba(122,29,255,.35);position:relative;z-index:1}
+.step p{color:var(--soft)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(10px)}
+.math .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.calc{padding:28px;display:grid;gap:20px}
+.calc label{display:grid;gap:6px;font-weight:600}
+.calc .row{display:flex;justify-content:space-between;gap:10px}
+.calc output{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--cyan)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--indigo),var(--violet) var(--v,50%),rgba(255,255,255,.12) var(--v,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--indigo),var(--violet) var(--v,50%),rgba(255,255,255,.12) var(--v,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 0 0 4px rgba(180,44,255,.45),0 0 18px var(--violet)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(180,44,255,.45),0 0 18px var(--violet)}
+.big{font:800 clamp(44px,6vw,68px) Lexend,sans-serif;line-height:1;white-space:nowrap;background:linear-gradient(90deg,#fff,#c9b8ff 40%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.calc small{color:var(--soft);font-size:14px}
+.gets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.get{padding:26px;display:grid;gap:12px;align-content:start;transition:transform .3s,border-color .3s}
+.get:hover{transform:translateY(-6px);border-color:rgba(160,140,255,.45)}
+.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--grad);box-shadow:0 0 24px rgba(122,29,255,.5)}
+.ic svg{width:24px;height:24px}
+.get ul{margin:0;padding-left:18px;color:var(--soft)}
+.get li{margin:5px 0}
+.get li::marker{color:var(--cyan)}
+.price-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(28px,5vw,72px);align-items:center}
+.price-wrap .note a{color:var(--cyan)}
+.plan{padding:28px;display:grid;gap:14px;align-content:start;position:relative}
+.plan.hot{border:0;background:linear-gradient(#0d0b24,#0d0b24) padding-box,conic-gradient(from var(--a,0deg),var(--indigo),var(--violet),var(--cyan),var(--indigo)) border-box;border:2px solid transparent;box-shadow:0 0 60px rgba(122,29,255,.35);animation:ring 6s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes ring{to{--a:360deg}}
+.plan .tag{position:absolute;top:-14px;left:24px;background:var(--grad2);color:#00131a;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px}
+.price{font:800 46px Lexend,sans-serif;line-height:1;white-space:nowrap}
+.price small{font:500 16px Inter,sans-serif;color:var(--soft)}
+.setup{font-weight:500;color:var(--soft)}
+.plan ul{margin:0;padding-left:18px}
+.plan li{margin:6px 0}
+.plan li::marker{color:var(--cyan)}
+.plan .btn{margin-top:8px}
+.note{color:var(--soft);font-size:15px;margin-top:22px}
+.build .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,64px);align-items:start}
+form{display:grid;gap:18px;margin-top:28px;padding:28px}
+.fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.f{display:grid;gap:6px}
+.f.wide{grid-column:1/-1}
+.f label,.lab{font-weight:600;font-size:15px}
+.f input,.f select{font:16px Inter,sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid rgba(150,140,255,.25);background:rgba(5,5,12,.7);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s}
+.f input:focus,.f select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(180,44,255,.18);outline:none}
+.f input::placeholder{color:#6a6d92}
+.f input[type=file]{padding:10px;color:var(--soft)}
+.f input[type=file]::file-selector-button{font:600 14px Inter,sans-serif;border:0;border-radius:8px;padding:8px 12px;margin-right:12px;background:var(--grad);color:#fff;cursor:pointer}
+.f .hint{font-size:13px;color:var(--soft)}
+.sws{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #05050c;box-shadow:0 0 0 1.5px rgba(255,255,255,.2);cursor:pointer;padding:0;transition:transform .15s}
+.sw:hover{transform:scale(1.08)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,255,255,.4)}
+.sws input[type=color]{width:52px;height:44px;padding:2px;border-radius:12px;border:1px solid rgba(150,140,255,.25);background:transparent;cursor:pointer}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick label{border:1px solid rgba(150,140,255,.25);border-radius:12px;padding:12px;display:flex;gap:8px;align-items:center;cursor:pointer;background:rgba(5,5,12,.7);font-weight:600;transition:border-color .2s,box-shadow .2s}
+.pick input{accent-color:var(--violet);width:18px;height:18px;margin:0}
+.pick label:has(input:checked){border-color:var(--violet);box-shadow:0 0 0 1px var(--violet),0 0 20px rgba(180,44,255,.3)}
+.err{color:#ff6b8a;font-size:14px;font-weight:600;min-height:1em}
+.preview{position:sticky;top:96px;display:grid;gap:16px;justify-items:center;perspective:1000px}
+.preview .card{width:min(360px,100%);transition:transform .15s ease-out}
+.preview p{color:var(--soft);font-size:14px;text-align:center;max-width:28em}
+.done{display:none;padding:28px;gap:12px;margin-top:28px;border-color:rgba(0,229,255,.45)}
+.done.show{display:grid}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 36px;margin-top:36px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{font-weight:600;cursor:pointer;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 22px Lexend,sans-serif;color:var(--cyan);line-height:1;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--soft);margin-top:10px}
+.close{text-align:center;overflow:hidden}
+.close .wrap{display:grid;gap:26px;justify-items:center;max-width:860px}
+.close .mark{width:96px;filter:drop-shadow(0 0 30px rgba(122,29,255,.7))}
+footer{border-top:1px solid var(--line);background:#030308}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
+footer span,footer small{color:var(--soft)}
+footer small{font-size:13px}
+.js .rv{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0) * 110ms)}
+.js .rv.in{opacity:1;transform:none}
+@media(max-width:900px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}.how::before{display:none}.gets,.price-wrap{grid-template-columns:minmax(0,1fr)}.build .wrap{grid-template-columns:minmax(0,1fr)}.preview{position:static;order:-1}}
+@media(max-width:760px){.hero .wrap,.math .wrap{grid-template-columns:minmax(0,1fr)}.faq{grid-template-columns:minmax(0,1fr)}.orb.a{width:420px;height:420px}}
+@media(max-width:600px){nav .links a:not(.btn){display:none}.fs,.pick{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.phone{width:min(290px,78vw)}form{padding:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gA" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#1d0cf5"/><stop offset=".55" stop-color="#3b16ff"/><stop offset="1" stop-color="#b42cff"/></linearGradient>
+    <linearGradient id="gB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f4dff"/><stop offset="1" stop-color="#00e5ff"/></linearGradient>
+    <symbol id="vmark" viewBox="0 0 540 296">
+      <path fill="url(#gA)" d="M0 2H130Q142 2 150 12L292 189L330 141Q336 135 345 135H432L310 292H225Z"/>
+      <path fill="url(#gB)" d="M280 122L358 16Q368 3 386 2H538L448 112H300Q290 112 280 122Z"/>
+    </symbol>
+  </defs>
+</svg>
+<div id="prog"></div>
+<div class="sky"></div>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 540 296" aria-hidden="true"><use href="#vmark"/></svg>veyro</a>
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">Questions</a>
+    <a href="/login">Log in</a>
+    <a class="btn pri" href="/signup">Start free</a>
+  </div>
+</div></nav>
+
+<header class="hero band" id="top">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+  <div class="wrap">
+  <div class="copy">
+    <span class="pill rv"><b>New</b>Loyalty cards that live in Apple and Google Wallet</span>
+    <h1 class="rv" style="--d:1">Turn first-time customers into regulars.</h1>
+    <p class="lead rv" style="--d:2">Veyro builds your shop a digital loyalty card that lives in your customers' phone wallet. We set it up, we run it, and your customers come back more often. You don't touch a thing.</p>
+    <div class="cta rv" style="--d:3">
+      <a class="btn pri" href="#start">Design my free card <span class="ar">→</span></a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+    <div class="facts rv" style="--d:4"><span>7 days free</span><span>Then $25 a month</span><span>No app to download</span><span>Cancel anytime</span></div>
+  </div>
+  <div class="stage rv" style="--d:2">
+    <div class="halo"></div>
+    <div class="phone" id="phone"><div class="screen">
+      <div class="wtitle">Wallet</div>
+      <div class="peek"></div>
+      <div class="card" id="heroCard"></div>
+      <div class="toast"><b>Fade House</b>Slow Tuesday? Double stamps today until 6pm.</div>
+    </div></div>
+  </div>
+</div></header>
+
+<div class="ticker" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section class="band" id="how"><div class="wrap">
+  <h2 class="rv">From your logo to a full stamp card in a day</h2>
+  <p class="kicker rv" style="--d:1">Everything happens online. You never install anything, and your customers don't either.</p>
+  <div class="how rv" id="steps">
+    <div class="step rv" style="--d:1"><span class="n">1</span><h3>Design your card</h3><p>Pick your logo, colours and the reward you want to give. It takes about a minute.</p></div>
+    <div class="step rv" style="--d:2"><span class="n">2</span><h3>Create your account</h3><p>Just your email. Your card and signup page go live straight away, free for 7 days.</p></div>
+    <div class="step rv" style="--d:3"><span class="n">3</span><h3>Put the QR on the counter</h3><p>Print your poster from the dashboard. Customers scan it and their card is on their phone.</p></div>
+    <div class="step rv" style="--d:4"><span class="n">4</span><h3>Stamp from your phone</h3><p>Scan their card at the till. You see who keeps coming back and who has gone quiet.</p></div>
+  </div>
+</div></section>
+
+<section class="math band"><div class="wrap">
+  <div>
+    <h2 class="rv">One more visit a year from each regular adds up fast</h2>
+    <p class="kicker rv" style="--d:1">Move the sliders to match your shop. Most owners are surprised how much a small change in visits is worth.</p>
+  </div>
+  <div class="calc panel rv" style="--d:2">
+    <label for="cust"><span class="row">Regular customers <output id="oCust"></output></span><input type="range" id="cust" min="20" max="600" step="10" value="150"></label>
+    <label for="tick"><span class="row">Average spend per visit <output id="oTick"></output></span><input type="range" id="tick" min="10" max="150" step="5" value="35"></label>
+    <label for="extra"><span class="row">Extra visits per customer, per year <output id="oExtra"></output></span><input type="range" id="extra" min="1" max="6" step="1" value="2"></label>
+    <div><div class="big" id="oTotal">$0/yr</div><small id="oSub"></small></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="rv">What you get</h2>
+  <div class="gets">
+    <div class="get panel rv" style="--d:1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></div><h3>Your card, built for you</h3><ul><li>Your logo, colours and reward</li><li>Works on iPhone and Android</li><li>Printable QR sign for the counter</li><li>Link for your Instagram bio</li></ul></div>
+    <div class="get panel rv" style="--d:2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><h3>Run for you every month</h3><ul><li>Promo messages to your customers' lock screens</li><li>Birthday rewards sent automatically</li><li>"We miss you" offers for people who stop coming</li><li>Any changes you ask for</li></ul></div>
+    <div class="get panel rv" style="--d:3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg></div><h3>Numbers you can see</h3><ul><li>New members each month</li><li>Repeat visits and rewards claimed</li><li>A short monthly report in plain English</li><li>Ideas for what to try next</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band" id="pricing" style="padding-top:0"><div class="wrap">
+  <div class="price-wrap">
+    <div>
+      <h2 class="rv">One plan. Everything included.</h2>
+      <p class="kicker rv" style="--d:1">No setup fee, no contract and no per-customer charges. Try it free for 7 days, then it's $25 a month for as long as you want it.</p>
+      <p class="note rv" style="--d:2">Need memberships, gift cards or more than one location? <a href="#start">Tell us in the form</a> and we'll sort it out.</p>
+    </div>
+    <div class="plan panel hot rv" style="--d:1"><span class="tag">7 days free</span><h3>Veyro Card</h3><div class="price">$25<small>/month</small></div><div class="setup">Free for your first 7 days. Cancel anytime.</div>
+      <ul><li>Custom stamp card with your logo and colours</li><li>Works in Apple Wallet and Google Wallet</li><li>Printable QR sign and Instagram bio link</li><li>Unlimited customers and stamps</li><li>Lock-screen messages to your customers</li><li>Automatic birthday rewards</li><li>Monthly report in plain English</li><li>Changes whenever you ask</li></ul>
+      <a class="btn pri" href="#start">Start my free week <span class="ar">→</span></a></div>
+  </div>
+</div></section>
+
+<section class="build band" id="start"><div class="wrap">
+  <div>
+    <h2 class="rv">Design your free card</h2>
+    <p class="kicker rv" style="--d:1">Make it yours and watch it change. Then create your account and it's live today.</p>
+    <form id="form" class="panel rv" style="--d:2" novalidate>
+      <div class="fs">
+        <div class="f"><label for="biz">Business name</label><input id="biz" name="business" autocomplete="organization" placeholder="Fade House" maxlength="32" required></div>
+        <div class="f"><label for="kind">Type of business</label>
+          <select id="kind" name="type"><option>Barbershop</option><option>Hair or nail salon</option><option>Restaurant</option><option>Café</option><option>Car detailing</option><option>Other</option></select></div>
+        <div class="f wide"><label for="logo">Logo</label><input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span class="hint">PNG or JPG. Square works best. No logo? Skip it and we'll use your initials.</span></div>
+        <div class="f wide"><span class="lab" id="colLab">Card colour</span>
+          <div class="sws" role="group" aria-labelledby="colLab" id="sws"></div></div>
+        <div class="f"><label for="stamps">Stamps to earn a reward</label>
+          <select id="stamps" name="stamps"><option>5</option><option>6</option><option>8</option><option selected>10</option><option>12</option></select></div>
+        <div class="f"><label for="reward">The reward</label><input id="reward" name="reward" placeholder="Free haircut" maxlength="40"></div>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn pri" type="submit" id="send">Start my 7 free days <span class="ar">→</span></button>
+    </form>
+    <div class="done panel" id="done" role="status" tabindex="-1" hidden>
+      <h3>Got it. Your card is on the way.</h3>
+      <p id="doneTxt"></p>
+      <button class="btn ghost" type="button" id="again">Design another card</button>
+    </div>
+  </div>
+  <div class="preview rv" style="--d:1">
+    <div class="card" id="liveCard"></div>
+    <p>This is a preview. Your real card goes into Apple or Google Wallet with your QR code.</p>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <h2 class="rv">Questions owners ask</h2>
+  <div class="faq rv" style="--d:1">
+    <details open><summary>Do my customers need to download an app?</summary><p>No. They scan your QR code and tap "Add to Apple Wallet" or "Add to Google Wallet". The card sits next to their bank cards.</p></details>
+    <details><summary>How do I give someone a stamp?</summary><p>You or your staff scan the code on their card with your phone. It takes about two seconds, and the card updates on their phone straight away.</p></details>
+    <details><summary>How does the free week work?</summary><p>Create your account and your card goes live right away. Your first 7 days are free, with no credit card. If you keep it, it's $25 a month after that.</p></details>
+    <details><summary>Do I need any equipment?</summary><p>No. Your phone is the scanner, and we send a QR sign you can print anywhere.</p></details>
+    <details><summary>Can I change the reward later?</summary><p>Any time, from your dashboard. The change reaches every card your customers already have.</p></details>
+    <details><summary>Is there a contract?</summary><p>No. Plans are month to month. Cancel any time and you won't be charged again.</p></details>
+  </div>
+</div></section>
+
+<section class="close band">
+  <div class="orb a" style="top:auto;bottom:-300px;right:20%"></div>
+  <div class="wrap">
+  <svg class="mark rv" viewBox="0 0 540 296" aria-hidden="true"><use href="#vmark"/></svg>
+  <h2 class="rv" style="--d:1">Your regulars are already coming in. Give them a reason to come back sooner.</h2>
+  <a class="btn pri rv" style="--d:2" href="#start">Design my free card <span class="ar">→</span></a>
+</div></section>
+
+<footer class="band" style="padding-block:36px"><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 540 296" aria-hidden="true"><use href="#vmark"/></svg>veyro</a>
+  <span>Loyalty cards for barbershops, restaurants and local businesses</span>
+  <small>© <span id="yr"></span> Veyro</small>
+</div></footer>
+
+<script>
+{
+/* Paste a form endpoint here (for example a free Formspree form URL) to receive sign-ups by email.
+   Left empty, the form shows the confirmation without sending anything. */
+const FORM_ENDPOINT = "";
+
+const COLORS = ["#3b16ff","#8a1fff","#0077ff","#e0262f","#121426","#0f7a5c"];
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function qrSvg(seedText){
+  let s = 0; for (const ch of seedText) s = (s * 31 + ch.charCodeAt(0)) % 2147483647; s = s || 7;
+  const n = 21, cells = [];
+  const eye = (x,y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#121426"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#121426"/>`;
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++){
+    const inEye = (x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);
+    s = s * 16807 % 2147483647;
+    if (!inEye && s % 2) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  }
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" fill="#121426">${cells.join("")}${eye(0,0)}${eye(14,0)}${eye(0,14)}</svg>`;
+}
+const initials = name => { const w = name.trim().split(/\s+/).filter(Boolean); return ((w[0]||"V")[0] + (w[1]?w[1][0]:"")).toUpperCase(); };
+
+function drawCard(el, d){
+  const total = d.total, have = Math.min(d.have, total), left = total - have;
+  const logo = d.logo ? `<img src="${esc(d.logo)}" alt="">` : esc(initials(d.name));
+  const stamps = Array.from({length: total}, (_, i) =>
+    i < have ? `<div class="st on" style="color:${esc(d.color)};animation-delay:${(0.3 + i*0.14).toFixed(2)}s">${ICON}</div>` : '<div class="st"></div>').join("");
+  el.style.background = `radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, ${d.color} 55%, #00e5ff), transparent 60%), linear-gradient(160deg, color-mix(in srgb, ${d.color} 85%, #fff), ${d.color} 45%, color-mix(in srgb, ${d.color} 70%, #000))`;
+  el.innerHTML = `<div class="top"><div class="lg">${logo}</div><div><div class="nm">${esc(d.name)}</div><div class="ty">${esc(d.kind)} rewards</div></div><div class="ct">Stamps<b>${have}/${total}</b></div></div>
+    <div class="stamps" style="grid-template-columns:repeat(${total>10?6:5},minmax(0,1fr))">${stamps}</div>
+    <div class="reward"><b>${left ? `${left} more ${left===1?"visit":"visits"} to go` : "Reward ready!"}</b>${esc(d.reward)} after ${total} visits</div>
+    <div class="qr">${qrSvg(d.name)}</div>`;
+}
+drawCard($("heroCard"), {name:"Fade House", kind:"Barbershop", reward:"Free fade", total:10, have:7, color:"#3b16ff", logo:""});
+
+/* ticker */
+const KINDS = ["Barbershops","Restaurants","Cafés","Nail salons","Car detailers","Juice bars","Tattoo studios","Pizza spots","Gyms","Bakeries"];
+const run = KINDS.map(k => `<span>${esc(k)}</span>`).join("");
+$("track").innerHTML = run + run;
+
+/* scroll reveal + progress bar */
+const els = document.querySelectorAll(".rv");
+if ("IntersectionObserver" in window && !still) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12, rootMargin:"0px 0px -6% 0px"});
+  els.forEach(el => io.observe(el));
+} else els.forEach(el => el.classList.add("in"));
+const prog = $("prog");
+const onScroll = () => { const h = document.documentElement; prog.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
+addEventListener("scroll", onScroll, {passive:true}); onScroll();
+
+/* tilt the phone and the preview card toward the pointer */
+function tilt(el, area, max){
+  if (still || !matchMedia("(hover:hover)").matches) return;
+  area.addEventListener("pointermove", e => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    el.style.transform = `rotateY(${(x*max).toFixed(2)}deg) rotateX(${(-y*max).toFixed(2)}deg)`;
+  });
+  area.addEventListener("pointerleave", () => { el.style.transform = ""; });
+}
+tilt($("phone"), document.querySelector(".stage"), 14);
+
+/* revenue calculator with counting number */
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+let shown = 0, raf = 0;
+function count(to){
+  cancelAnimationFrame(raf);
+  if (still) { shown = to; $("oTotal").textContent = money(to) + "/yr"; return; }
+  const from = shown, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 600), e = 1 - (1 - k) ** 3; shown = from + (to - from) * e; $("oTotal").textContent = money(shown) + "/yr"; if (k < 1) raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+}
+function fill(r){ r.style.setProperty("--v", ((r.value - r.min) / (r.max - r.min) * 100) + "%"); }
+function calc(){
+  const c = +$("cust").value, t = +$("tick").value, e = +$("extra").value;
+  ["cust","tick","extra"].forEach(id => fill($(id)));
+  $("oCust").textContent = c; $("oTick").textContent = money(t); $("oExtra").textContent = e;
+  count(c*t*e);
+  $("oSub").textContent = `${(c*e).toLocaleString("en-US")} extra visits a year, about ${money(c*t*e/12)} a month`;
+}
+["cust","tick","extra"].forEach(id => $(id).addEventListener("input", calc));
+calc();
+
+/* card builder */
+const REWARDS = {"Barbershop":"Free haircut","Hair or nail salon":"Free treatment","Restaurant":"Free main dish","Café":"Free coffee","Car detailing":"Free interior detail","Other":"Free reward"};
+const state = {color: COLORS[0], logo: ""};
+const sws = $("sws");
+sws.innerHTML = COLORS.map((c,i) => `<button type="button" class="sw" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${i===0}" data-c="${c}"></button>`).join("") +
+  '<input type="color" id="custom" value="#3b16ff" aria-label="Pick any colour">';
+function setColor(c){ state.color = c; sws.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === c))); live(); }
+sws.addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) setColor(b.dataset.c); });
+$("custom").addEventListener("input", e => setColor(e.target.value));
+
+function live(){
+  const kind = $("kind").value, total = +$("stamps").value;
+  drawCard($("liveCard"), {name: $("biz").value.trim() || "Your Business", kind, total, have: Math.round(total*0.6),
+    reward: $("reward").value.trim() || REWARDS[kind], color: state.color, logo: state.logo});
+}
+["biz","kind","stamps","reward"].forEach(id => $(id).addEventListener("input", live));
+$("logo").addEventListener("change", e => {
+  const f = e.target.files[0]; $("err").textContent = "";
+  if (!f) { state.logo = ""; return live(); }
+  if (f.size > 5e6) { $("err").textContent = "That logo is over 5 MB. Try a smaller image."; e.target.value = ""; return; }
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const m = Math.min(img.width, img.height);
+    c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 256, 256); URL.revokeObjectURL(u); state.logo = c.toDataURL("image/png"); live(); };
+  img.onerror = () => { $("err").textContent = "We couldn't read that image. Try a PNG or JPG."; };
+  img.src = u;
+});
+live();
+tilt($("liveCard"), document.querySelector(".preview"), 16);
+
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const kind = $("kind").value;
+  const map = {"Barbershop":"Barbershop","Hair or nail salon":"Hair or nail salon","Restaurant":"Restaurant","Café":"Café","Car detailing":"Car detailing","Other":"Other"};
+  const design = {
+    name: $("biz").value.trim(),
+    industry: map[kind] || "Other",
+    color: state.color,
+    logo: state.logo || null,
+    stampsRequired: +$("stamps").value,
+    reward: $("reward").value.trim() || REWARDS[kind]
+  };
+  try { localStorage.setItem("veyro:design", JSON.stringify(design)); }
+  catch { try { delete design.logo; localStorage.setItem("veyro:design", JSON.stringify(design)); } catch {} }
+  location.href = "/signup";
+});
+$("again").addEventListener("click", () => { $("form").reset(); state.logo = ""; setColor(COLORS[0]); $("done").classList.remove("show"); $("form").style.display = ""; $("biz").focus(); });
+
+$("yr").textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>
