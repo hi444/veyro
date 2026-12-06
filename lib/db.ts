@@ -86,6 +86,7 @@ async function connectPostgres(url: string): Promise<Driver> {
   const sql = postgres(url, {
     max: 5,
     prepare: false, // works with connection poolers such as Neon's
+    onnotice: () => {}, // hide "column already exists, skipping" notices from the startup schema
     types: {
       bigint: { to: 20, from: [20], serialize: (x: number) => String(x), parse: (x: string) => Number(x) },
     },
