@@ -51,6 +51,8 @@ export function Card({
   code,
   smallQr,
   animate = true,
+  enter = false,
+  fresh,
 }: {
   look: CardLook;
   have: number;
@@ -58,13 +60,18 @@ export function Card({
   code?: string;
   smallQr?: boolean;
   animate?: boolean;
+  /* slide the whole card in when it first appears */
+  enter?: boolean;
+  /* index of a stamp that was just added: it gets a burst instead of the slow stagger */
+  fresh?: number;
 }) {
   const total = look.stampsRequired;
   const n = Math.max(0, Math.min(have, total));
   const left = total - n;
   const cols = total > 10 ? 6 : total === 8 ? 4 : total === 6 ? 3 : 5;
   return (
-    <div className="card" style={{ background: cardBackground(look.color) }}>
+    <div className={`card${enter ? " enter" : ""}${n >= total ? " done" : ""}`} style={{ background: cardBackground(look.color) }}>
+      <span className="shine" aria-hidden="true" />
       <div className="top">
         <div className="lg">{look.logo ? <img src={look.logo} alt="" /> : initials(look.name || "Your Shop")}</div>
         <div>
@@ -78,11 +85,15 @@ export function Card({
       <div className="stamps" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {Array.from({ length: total }, (_, i) =>
           i < n ? (
-            <div key={i} className="st on" style={{ color: look.color, animationDelay: animate ? `${0.2 + i * 0.1}s` : undefined, animation: animate ? undefined : "none" }}>
+            <div
+              key={i}
+              className={`st on${i === fresh ? " fresh" : ""}`}
+              style={{ color: look.color, animationDelay: i === fresh ? "0s" : animate ? `${(enter ? 0.45 : 0.2) + i * 0.08}s` : undefined, animationName: animate || i === fresh ? undefined : "none" }}
+            >
               {CHECK}
             </div>
           ) : (
-            <div key={i} className={`st${i === total - 1 ? " gift" : ""}`}>{i === total - 1 ? GIFT : null}</div>
+            <div key={i} className={`st${i === total - 1 ? " gift" : ""}${i === n ? " next" : ""}`}>{i === total - 1 ? GIFT : null}</div>
           )
         )}
       </div>

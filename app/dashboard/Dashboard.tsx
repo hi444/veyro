@@ -5,6 +5,7 @@ import { CardFields, JoinPreview, SignupFields, type Settings } from "@/componen
 import { Logo } from "@/components/Logo";
 import { Scanner } from "@/components/Scanner";
 import { Share } from "@/components/Share";
+import { Confetti, CountUp, buzz } from "@/components/Motion";
 import { PRICE_PER_MONTH, initials, subscribeUrl, timeAgo } from "@/lib/shared";
 
 type CustomerRow = {
@@ -183,6 +184,7 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
             </button>
           ))}
         </div>
+        <div className="tabpane" key={tab}>
         {tab === "home" && <Home biz={biz} go={go} dev={dev} />}
         {tab === "customers" && <Customers biz={biz} />}
         {tab === "stamp" && <Stamp biz={biz} />}
@@ -196,6 +198,7 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
             <p className="tiny soft">Signed in as {email}</p>
           </section>
         )}
+        </div>
         </>)}
       </main>
       {biz.billing.state !== "locked" && <nav className="bottomnav" role="tablist" aria-label="Dashboard sections">
@@ -266,22 +269,22 @@ function Home({ biz, go, dev }: { biz: Settings; go: (t: Tab) => void; dev: bool
   return (
     <>
       <div className="kpis">
-        <div className="panel kpi">
+        <div className="panel kpi" style={{ ["--i" as string]: 0 }}>
           <span className="l">Active cards</span>
-          <span className="v">{s.activeCards}</span>
+          <span className="v"><CountUp value={s.activeCards} /></span>
           <span className="d">+{s.newCards30} in 30 days</span>
         </div>
-        <div className="panel kpi">
+        <div className="panel kpi" style={{ ["--i" as string]: 1 }}>
           <span className="l">Visits, last 30 days</span>
-          <span className="v">{s.visits30}</span>
+          <span className="v"><CountUp value={s.visits30} /></span>
         </div>
-        <div className="panel kpi">
+        <div className="panel kpi" style={{ ["--i" as string]: 2 }}>
           <span className="l">Came back at least once</span>
-          <span className="v">{s.returnRate}%</span>
+          <span className="v"><CountUp value={s.returnRate} suffix="%" /></span>
         </div>
-        <div className="panel kpi">
+        <div className="panel kpi" style={{ ["--i" as string]: 3 }}>
           <span className="l">Rewards, last 30 days</span>
-          <span className="v">{s.rewards30}</span>
+          <span className="v"><CountUp value={s.rewards30} /></span>
           {s.rewardsReady > 0 && <span className="d" style={{ color: "var(--cyan)" }}>{s.rewardsReady} ready to claim</span>}
         </div>
       </div>
@@ -295,10 +298,10 @@ function Home({ biz, go, dev }: { biz: Settings; go: (t: Tab) => void; dev: bool
             </div>
           </div>
           <div className="bars">
-            {s.perWeek.map((w) => {
+            {s.perWeek.map((w, i) => {
               const tot = w.visits + w.newCards;
               return (
-                <div className="bar" key={w.start}>
+                <div className="bar" key={w.start} style={{ ["--i" as string]: i }}>
                   <span className="n">{tot}</span>
                   <div className="col" style={{ height: `${(tot / max) * 150}px` }}>
                     <i style={{ height: `${tot ? (w.newCards / tot) * 100 : 0}%` }} />
@@ -316,8 +319,8 @@ function Home({ biz, go, dev }: { biz: Settings; go: (t: Tab) => void; dev: bool
           </div>
           {s.atRisk.length ? (
             <div className="list">
-              {s.atRisk.map((c) => (
-                <div className="row" key={c.id}>
+              {s.atRisk.map((c, i) => (
+                <div className="row" key={c.id} style={{ ["--i" as string]: i }}>
                   <span className="av">{initials(c.firstName)}</span>
                   <span className="who">
                     {c.firstName}
@@ -343,7 +346,7 @@ function Home({ biz, go, dev }: { biz: Settings; go: (t: Tab) => void; dev: bool
         </div>
         <div className="list">
           {s.activity.map((a, i) => (
-            <div className="row" key={i}>
+            <div className="row" key={i} style={{ ["--i" as string]: i }}>
               <span className="av">{initials(a.first_name)}</span>
               <span className="who">
                 {a.first_name}
@@ -451,6 +454,8 @@ type StampResult =
 function Stamp({ biz }: { biz: Settings }) {
   const [result, setResult] = useState<StampResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [party, setParty] = useState(0);
+  const [resultId, setResultId] = useState(0);
   const [manual, setManual] = useState("");
   const [q, setQ] = useState("");
   const [list, setList] = useState<CustomerRow[]>([]);
@@ -470,9 +475,11 @@ function Stamp({ biz }: { biz: Settings }) {
         body: JSON.stringify({ code, action, force }),
       });
       setResult({ kind: "ok", c: d.customer, ready: d.rewardReady, action: d.action });
-      try {
-        navigator.vibrate?.(60);
-      } catch {}
+      setResultId((n) => n + 1);
+      if (d.rewardReady || d.action === "redeem") {
+        setParty((n) => n + 1);
+        buzz([60, 40, 60, 40, 120]);
+      } else buzz(60);
     } catch (e) {
       const ex = e as Error & { data?: { cooldown?: boolean; customer?: CustomerRow } };
       if (ex.data?.cooldown && ex.data.customer) setResult({ kind: "cooldown", c: ex.data.customer, code, msg: ex.message });
@@ -505,10 +512,11 @@ function Stamp({ biz }: { biz: Settings }) {
       </section>
       <div style={{ display: "grid", gap: 14, alignContent: "start" }}>
         {result?.kind === "ok" && (
-          <section className="result good" role="status">
+          <section className="result good" role="status" key={resultId}>
+            <Confetti fire={party} />
             <span className="small" style={{ color: "var(--ok)", fontWeight: 600 }}>{result.action === "redeem" ? "Reward redeemed" : "Stamp added"}</span>
             <span className="big">{result.c.firstName}</span>
-            <Card look={biz} have={result.c.stamps} smallQr animate />
+            <Card look={biz} have={result.c.stamps} smallQr animate={false} fresh={result.action === "stamp" ? result.c.stamps - 1 : undefined} />
             {result.ready ? (
               <>
                 <p>
