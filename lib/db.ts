@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS businesses (
   trial_ends_at BIGINT NOT NULL,
   created_at BIGINT NOT NULL
 );
+ALTER TABLE businesses ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT;
+ALTER TABLE businesses ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT;
+ALTER TABLE businesses ADD COLUMN IF NOT EXISTS subscription_status TEXT;
+ALTER TABLE businesses ADD COLUMN IF NOT EXISTS current_period_end BIGINT;
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
@@ -162,6 +166,10 @@ export type Business = {
   onboarded: number;
   trial_ends_at: number;
   created_at: number;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  subscription_status: string | null;
+  current_period_end: number | null;
 };
 
 export type Customer = {

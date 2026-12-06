@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isLocked } from "@/lib/billing";
 import { cardCode } from "@/lib/business";
 import { one, run, tx, type Business } from "@/lib/db";
 
@@ -6,6 +7,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const b = await one<Business>("SELECT * FROM businesses WHERE slug = ?", slug);
   if (!b) return NextResponse.json({ error: "This shop doesn't exist." }, { status: 404 });
+  if (isLocked(b)) return NextResponse.json({ error: "This shop's stamp card is paused right now." }, { status: 403 });
 
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const firstName = typeof body.firstName === "string" ? body.firstName.trim().slice(0, 40) : "";

@@ -34,6 +34,17 @@ Copy `.env.example` to `.env.local` and fill in what you need:
 - `DATABASE_URL`: the Postgres database. Leave it empty on your computer.
 - `RESEND_API_KEY` and `EMAIL_FROM`: send login codes by email. **Required in production**, or nobody can sign up.
 - `APP_URL`: the public address, e.g. `https://yourdomain.com`.
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`: billing. See "Billing" below.
+
+## Billing
+
+Shops get 7 days free with no card. After that they subscribe for $25/month through Stripe Checkout.
+
+- Paying (or a failed payment Stripe is still retrying): everything works. The top bar has a Billing button that opens Stripe's page to change card, see invoices or cancel.
+- Trial over and not paying: the dashboard shows a Subscribe screen, stamping stops and the join page is paused. Customers and stamps are kept.
+- Without `STRIPE_SECRET_KEY`, nobody is locked and Subscribe opens the Payment Link instead.
+
+Stripe setup: add a webhook endpoint `https://yourdomain.com/api/billing/webhook` with the events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`, and turn on the customer portal (Settings → Billing → Customer portal).
 
 ## Deploying on Vercel
 
@@ -45,5 +56,4 @@ Copy `.env.example` to `.env.local` and fill in what you need:
 ## Not built yet
 
 - Apple Wallet and Google Wallet passes (needs an Apple Developer account and a Google Wallet issuer account)
-- Stripe billing for the $25/month plan after the 7-day trial
 - Automatic win-back, birthday and lock-screen messages

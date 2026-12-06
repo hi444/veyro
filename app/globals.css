@@ -198,3 +198,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 @media print{body{background:#fff}.noprint{display:none!important}.sky,.glow{display:none}.poster-sheet{border-radius:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .paybanner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;padding:16px 20px;border-radius:18px;background:rgba(42,20,255,.14);box-shadow:inset 0 0 0 1px rgba(140,140,255,.35)}
+.paybanner.ok{background:rgba(0,229,255,.1);box-shadow:inset 0 0 0 1px rgba(0,229,255,.4);flex-direction:column;align-items:flex-start;gap:4px}
+.paybanner.bad{background:rgba(255,59,107,.1);box-shadow:inset 0 0 0 1px rgba(255,59,107,.45)}
+.trial.warn{background:rgba(255,59,107,.12);color:#ffc2cf;box-shadow:inset 0 0 0 1px rgba(255,59,107,.45)}
+.paywall{max-width:560px;margin:40px auto;padding:36px 28px;border-radius:24px;text-align:center;display:grid;gap:16px;justify-items:center;background:var(--panel,rgba(20,18,48,.62));box-shadow:inset 0 0 0 1px rgba(140,140,255,.3)}

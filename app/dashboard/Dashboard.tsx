@@ -62,6 +62,36 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 export function Dashboard({ initial, origin, email, dev }: { initial: Settings; origin: string; email: string; dev: boolean }) {
   const [tab, setTab] = useState<Tab>("home");
   const [biz, setBiz] = useState<Settings>(initial);
+  const [billBusy, setBillBusy] = useState(false);
+  const [billErr, setBillErr] = useState("");
+  const [billNote, setBillNote] = useState<"" | "success" | "pending">("");
+
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("billing");
+    if (q === "success" || q === "pending") {
+      setBillNote(q);
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+  }, []);
+
+  async function billing(path: "checkout" | "portal") {
+    setBillErr("");
+    setBillBusy(true);
+    try {
+      const r = await fetch(`/api/billing/${path}`, { method: "POST" });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.url) throw new Error(d.error || "Something went wrong. Try again.");
+      location.href = d.url;
+    } catch (e) {
+      setBillErr(e instanceof Error ? e.message : "Something went wrong.");
+      setBillBusy(false);
+    }
+  }
+  const subscribe = () => {
+    if (biz.billing.stripe) billing("checkout");
+    else window.open(subscribeUrl(email, biz.slug), "_blank", "noopener");
+  };
+  const manage = () => billing("portal");
 
   useEffect(() => {
     const read = () => {
@@ -87,8 +117,7 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
       <header className="topbar">
         <Logo href="/dashboard" />
         <div className="right">
-          <span className="trial">{daysLeft > 0 ? `Free trial · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left` : `Trial ended · $${PRICE_PER_MONTH}/month`}</span>
-          <a className="btn sm pri" href={subscribeUrl(email, biz.slug)} target="_blank" rel="noopener">Subscribe · ${PRICE_PER_MONTH}/mo</a>
+          <BillingTop billing={biz.billing} daysLeft={daysLeft} onSubscribe={subscribe} onManage={manage} busy={billBusy} />
           <span className="small soft hide-sm">{biz.name}</span>
           <button
             type="button"
@@ -103,15 +132,49 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
         </div>
       </header>
       <main className="dash">
-        {daysLeft <= 2 && (
-          <div className="paybanner">
-            <div>
-              <strong>{daysLeft > 0 ? `Your free trial ends in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.` : "Your free trial has ended."}</strong>
-              <span className="soft"> Keep your card live for ${PRICE_PER_MONTH}/month. Cancel anytime.</span>
-            </div>
-            <a className="btn pri" href={subscribeUrl(email, biz.slug)} target="_blank" rel="noopener">Subscribe</a>
+        {billErr && <div className="paybanner bad"><span>{billErr}</span></div>}
+        {billNote === "success" && (
+          <div className="paybanner ok">
+            <strong>You're subscribed. Thank you!</strong>
+            <span className="soft">Your card stays live. Manage billing anytime from the top bar.</span>
           </div>
         )}
+        {billNote === "pending" && (
+          <div className="paybanner">
+            <span>We're confirming your payment with Stripe. Refresh this page in a minute.</span>
+          </div>
+        )}
+        {biz.billing.state === "past_due" && (
+          <div className="paybanner bad">
+            <div>
+              <strong>Your last payment didn't go through.</strong>
+              <span className="soft"> Update your card so your stamp card stays live.</span>
+            </div>
+            <button type="button" className="btn pri" onClick={manage} disabled={billBusy}>Update card</button>
+          </div>
+        )}
+        {((biz.billing.state === "trial" && daysLeft <= 2) || biz.billing.state === "unmanaged") && (
+          <div className="paybanner">
+            <div>
+              <strong>{biz.billing.state === "trial" ? `Your free trial ends in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.` : "Your free trial has ended."}</strong>
+              <span className="soft"> Keep your card live for ${PRICE_PER_MONTH}/month. Cancel anytime.</span>
+            </div>
+            <button type="button" className="btn pri" onClick={subscribe} disabled={billBusy}>Subscribe</button>
+          </div>
+        )}
+        {biz.billing.state === "locked" && (
+          <div className="paywall">
+            <h2>{biz.billing.hasCustomer ? "Your subscription has ended" : "Your free week is over"}</h2>
+            <p className="soft">
+              Subscribe for ${PRICE_PER_MONTH}/month to keep stamping cards and signing up new customers. Your customers and their stamps are all still here.
+            </p>
+            <button type="button" className="btn pri" onClick={subscribe} disabled={billBusy}>
+              {billBusy ? "Opening checkout…" : `Subscribe · $${PRICE_PER_MONTH}/month`}
+            </button>
+            <p className="tiny soft">Cancel anytime. Payments are handled by Stripe.</p>
+          </div>
+        )}
+        {biz.billing.state !== "locked" && (<>
         <div className="tabs" role="tablist" aria-label="Dashboard sections">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} className={t.id === "stamp" && tab !== "stamp" ? "stampbtn" : ""} onClick={() => go(t.id)}>
@@ -133,8 +196,9 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
             <p className="tiny soft">Signed in as {email}</p>
           </section>
         )}
+        </>)}
       </main>
-      <nav className="bottomnav" role="tablist" aria-label="Dashboard sections">
+      {biz.billing.state !== "locked" && <nav className="bottomnav" role="tablist" aria-label="Dashboard sections">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className={t.id === "stamp" ? "stampbtn" : ""} onClick={() => go(t.id)}>
             <span className="ic">
@@ -143,7 +207,7 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
             {t.label}
           </button>
         ))}
-      </nav>
+      </nav>}
     </>
   );
 }
@@ -557,5 +621,25 @@ function CardTab({ biz, setBiz }: { biz: Settings; setBiz: (s: Settings) => void
         <JoinPreview s={s} />
       </aside>
     </div>
+  );
+}
+
+function BillingTop({ billing, daysLeft, onSubscribe, onManage, busy }: { billing: Settings["billing"]; daysLeft: number; onSubscribe: () => void; onManage: () => void; busy: boolean }) {
+  const { state } = billing;
+  const pill =
+    state === "trial" ? `Free trial · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`
+    : state === "active" ? `Active · $${PRICE_PER_MONTH}/mo`
+    : state === "past_due" ? "Payment failed"
+    : "Trial ended";
+  const canManage = billing.stripe && billing.hasCustomer && (state === "active" || state === "past_due");
+  return (
+    <>
+      <span className={`trial${state === "past_due" || state === "locked" ? " warn" : ""}`}>{pill}</span>
+      {canManage ? (
+        <button type="button" className="btn sm" onClick={onManage} disabled={busy}>Billing</button>
+      ) : state !== "active" ? (
+        <button type="button" className="btn sm pri" onClick={onSubscribe} disabled={busy}>Subscribe</button>
+      ) : null}
+    </>
   );
 }

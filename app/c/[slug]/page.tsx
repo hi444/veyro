@@ -3,6 +3,7 @@ import { one, type Business } from "@/lib/db";
 import { initials } from "@/lib/shared";
 import { cardBackground } from "@/components/Card";
 import { JoinForm } from "./JoinForm";
+import { isLocked } from "@/lib/billing";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -26,7 +27,13 @@ export default async function JoinPage({ params }: { params: Promise<{ slug: str
           </p>
           {!!b.join_bonus && <span className="bonus">1 free stamp when you join</span>}
         </div>
-        <JoinForm slug={b.slug} askBirthday={!!b.ask_birthday} />
+        {isLocked(b) ? (
+          <p className="soft" style={{ padding: 24, textAlign: "center" }}>
+            This stamp card is paused right now. Ask at the counter.
+          </p>
+        ) : (
+          <JoinForm slug={b.slug} askBirthday={!!b.ask_birthday} />
+        )}
         <p className="powered">
           {b.name} · powered by <a href="/">Veyro</a>
         </p>

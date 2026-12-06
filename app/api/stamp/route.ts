@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser, unauthorized } from "@/lib/auth";
+import { isLocked } from "@/lib/billing";
 import { customerView } from "@/lib/business";
 import { one, run, tx, type Customer } from "@/lib/db";
 import { STAMP_COOLDOWN_MS } from "@/lib/shared";
@@ -14,6 +15,7 @@ function extractCode(raw: unknown) {
 export async function POST(req: Request) {
   const me = await currentUser();
   if (!me) return unauthorized();
+  if (isLocked(me.business)) return NextResponse.json({ error: "Your free week is over. Subscribe to keep stamping cards.", locked: true }, { status: 402 });
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const b = me.business;
   const code = extractCode(body.code);

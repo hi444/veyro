@@ -16,6 +16,16 @@ export type Settings = {
   headline: string | null;
   onboarded: boolean;
   trialEndsAt: number;
+  billing: Billing;
+};
+
+export type Billing = {
+  /* trial: free week running · active: paying · past_due: last payment failed (still works)
+     locked: trial over and not paying · unmanaged: trial over but Stripe isn't connected yet */
+  state: "trial" | "active" | "past_due" | "locked" | "unmanaged";
+  stripe: boolean;
+  hasCustomer: boolean;
+  periodEnd: number | null;
 };
 
 /* Shrinks an uploaded logo to a 256px square so it stays small. */

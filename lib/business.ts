@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { all, one, run, type Business, type Customer } from "./db";
+import { billingFor } from "./billing";
 import { DEFAULT_REWARDS, INDUSTRIES, STAMP_OPTIONS, TRIAL_DAYS, isHexColor } from "./shared";
 
 export async function slugify(name: string) {
@@ -90,6 +91,7 @@ export function businessView(b: Business) {
     headline: b.headline,
     onboarded: !!b.onboarded,
     trialEndsAt: b.trial_ends_at,
+    billing: billingFor(b),
   };
 }
 
