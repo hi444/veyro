@@ -246,3 +246,28 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .tabs button{transition:background .2s,color .2s,border-color .2s}
 .empty .card{animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px)}}
+/* admin */
+.adm{max-width:960px;margin:0 auto;padding:32px 20px 80px;display:grid;gap:24px}
+.adm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.adm-head>div{display:grid;gap:10px}
+.adm-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.adm-kpi{padding:16px 18px;display:grid;gap:4px}
+.adm-kpi .l{font-size:13px;color:var(--soft)}
+.adm-kpi .v{font:700 30px Lexend,sans-serif}
+.adm-list{display:grid;gap:12px}
+.adm-shop{padding:18px 20px;display:grid;gap:10px;animation:rowIn .4s both}
+.adm-shop.mine{opacity:.6}
+.adm-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.adm-name{display:grid;gap:2px;flex:1}
+.adm-tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
+.adm-tag.trial{background:rgba(0,229,255,.12);color:#9ff3ff}
+.adm-tag.paid{background:rgba(47,224,160,.15);color:var(--ok)}
+.adm-tag.bad{background:rgba(255,59,107,.15);color:#ffc2cf}
+.adm-tag.off{color:var(--soft)}
+.adm-tag.you{background:rgba(180,44,255,.18);color:#e6c8ff}
+.adm-email{color:var(--cyan);font-size:14px;text-decoration:none;word-break:break-all}
+.adm-stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft)}
+.adm-stats b{color:var(--ink)}
+@media(max-width:700px){.adm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.adm-shop .btn.link{justify-self:start}

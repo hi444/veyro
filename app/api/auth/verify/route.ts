@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { notifyAdmin } from "@/lib/admin";
 import { createSession, hashCode, sessionCookie } from "@/lib/auth";
 import { createBusiness } from "@/lib/business";
 import { one, run, tx } from "@/lib/db";
@@ -23,16 +24,33 @@ export async function POST(req: Request) {
     await run("DELETE FROM login_codes WHERE email = ?", email);
     let user = await one<{ id: number; business_id: number }>("SELECT id, business_id FROM users WHERE email = ?", email);
     let isNew = false;
+    let shop: { name?: string; industry?: string } = {};
     if (!user) {
       if (!row.payload) return null;
-      const created = await createBusiness(email, JSON.parse(row.payload));
+      shop = JSON.parse(row.payload);
+      const created = await createBusiness(email, shop);
       user = { id: created.userId, business_id: created.businessId };
       isNew = true;
     }
     const onboarded = (await one<{ onboarded: number }>("SELECT onboarded FROM businesses WHERE id = ?", user.business_id))?.onboarded;
-    return { userId: user.id, redirect: isNew || !onboarded ? "/onboarding" : "/dashboard" };
+    return { userId: user.id, isNew, shop, redirect: isNew || !onboarded ? "/onboarding" : "/dashboard" };
   });
   if (!result) return NextResponse.json({ error: "Something went wrong. Start again." }, { status: 400 });
+
+  if (result.isNew) {
+    const { shopName, industry } = result.shop as { shopName?: string; industry?: string };
+    after(() =>
+      notifyAdmin(`New Veyro signup: ${shopName || "a new shop"}`, [
+        `${shopName || "A new shop"} just started a free trial.`,
+        ``,
+        `Email: ${email}`,
+        `Type: ${industry || "not given"}`,
+        `Time: ${new Date().toUTCString()}`,
+        ``,
+        `See every shop: ${process.env.APP_URL || "https://heyveyro.com"}/admin`,
+      ])
+    );
+  }
 
   const { token, expires } = await createSession(result.userId);
   const res = NextResponse.json({ ok: true, redirect: result.redirect });

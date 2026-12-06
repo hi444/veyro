@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { notifyAdmin } from "@/lib/admin";
+import { one } from "@/lib/db";
 import { stripe, syncSubscription, verifyWebhook, type Subscription } from "@/lib/billing";
 
 /* Stripe calls this when a subscription starts, renews, fails or is cancelled.
@@ -16,7 +18,20 @@ export async function POST(req: Request) {
   try {
     if (event.type === "checkout.session.completed" && obj.mode === "subscription" && typeof obj.subscription === "string") {
       const sub = await stripe<Subscription>(`subscriptions/${obj.subscription}`, undefined, "GET");
-      await syncSubscription(sub, Number(obj.client_reference_id) || undefined);
+      const bizId = Number(obj.client_reference_id) || undefined;
+      await syncSubscription(sub, bizId);
+      const b = bizId ? await one<{ name: string }>("SELECT name FROM businesses WHERE id = ?", bizId) : undefined;
+      const who = (obj.customer_details as { email?: string } | undefined)?.email || (obj.customer_email as string) || "unknown";
+      after(() =>
+        notifyAdmin(`New paying shop: ${b?.name || who}`, [
+          `${b?.name || "A shop"} just subscribed to Veyro.`,
+          ``,
+          `Email: ${who}`,
+          `Time: ${new Date().toUTCString()}`,
+          ``,
+          `See every shop: ${process.env.APP_URL || "https://heyveyro.com"}/admin`,
+        ])
+      );
     } else if (event.type.startsWith("customer.subscription.")) {
       await syncSubscription(obj as unknown as Subscription);
     }
