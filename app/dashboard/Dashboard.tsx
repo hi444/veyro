@@ -5,7 +5,7 @@ import { CardFields, JoinPreview, SignupFields, type Settings } from "@/componen
 import { Logo } from "@/components/Logo";
 import { Scanner } from "@/components/Scanner";
 import { Share } from "@/components/Share";
-import { PRICE_PER_MONTH, initials, timeAgo } from "@/lib/shared";
+import { PRICE_PER_MONTH, initials, subscribeUrl, timeAgo } from "@/lib/shared";
 
 type CustomerRow = {
   id: number;
@@ -88,6 +88,7 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
         <Logo href="/dashboard" />
         <div className="right">
           <span className="trial">{daysLeft > 0 ? `Free trial · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left` : `Trial ended · $${PRICE_PER_MONTH}/month`}</span>
+          <a className="btn sm pri" href={subscribeUrl(email, biz.slug)} target="_blank" rel="noopener">Subscribe · ${PRICE_PER_MONTH}/mo</a>
           <span className="small soft hide-sm">{biz.name}</span>
           <button
             type="button"
@@ -102,6 +103,15 @@ export function Dashboard({ initial, origin, email, dev }: { initial: Settings; 
         </div>
       </header>
       <main className="dash">
+        {daysLeft <= 2 && (
+          <div className="paybanner">
+            <div>
+              <strong>{daysLeft > 0 ? `Your free trial ends in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.` : "Your free trial has ended."}</strong>
+              <span className="soft"> Keep your card live for ${PRICE_PER_MONTH}/month. Cancel anytime.</span>
+            </div>
+            <a className="btn pri" href={subscribeUrl(email, biz.slug)} target="_blank" rel="noopener">Subscribe</a>
+          </div>
+        )}
         <div className="tabs" role="tablist" aria-label="Dashboard sections">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} className={t.id === "stamp" && tab !== "stamp" ? "stampbtn" : ""} onClick={() => go(t.id)}>
